@@ -1,44 +1,50 @@
 # FlipFriend
 
-نسخه اصلی بازی:
-- `FlipFriend-Mouse-Care-Deluxe-v4.html`
+نسخه‌ی اصلی بازی:
+- `index.html` — صفحه‌ی اصلی سایت و رابط گفت‌وگوی جوجی
+- `FlipFriend-Mouse-Care-Deluxe-v4.html` — نسخه‌ی اصلی آرشیوی
 
-## راه‌اندازی هوش مصنوعی روی Cloudflare Workers
+## هوش مصنوعی با Cloudflare Pages Functions
 
-فایل‌های backend:
-- `worker.js`: درگاه امن ارتباط با API هوش مصنوعی
-- `wrangler.toml`: تنظیمات استقرار Worker
+هوش مصنوعی از همان دامنه‌ی سایت و از مسیر `/api/chat` پاسخ می‌دهد؛ Worker جداگانه لازم نیست.
 
-### ۱) تنظیمات Worker
+فایل تابع:
+- `functions/api/chat.js`
 
-در Cloudflare یک Worker با نام `flipfriend-ai` بساز و محتوای `worker.js` را در آن قرار بده.
+### تنظیم متغیرها در Cloudflare
 
-در بخش **Settings → Variables and Secrets** این موارد را اضافه کن:
+در پروژه‌ی **Pages** برو به:
+
+**Settings → Variables and Secrets → Production**
+
+این موارد را اضافه کن:
 
 **Secret**
-- `AI_API_KEY` = کلید API سرویس انتخابی
+- `AI_API_KEY` — کلید API سرویس Groq
 
 **Variables**
-- `AI_BASE_URL` = نشانی پایه API سازگار با قالب OpenAI
-- `AI_MODEL` = نام مدل همان سرویس
+- `AI_BASE_URL` — `https://api.groq.com/openai/v1`
+- `AI_MODEL` — `llama-3.3-70b-versatile`
 
-نمونه برای Groq:
-- `AI_BASE_URL`: `https://api.groq.com/openai/v1`
-- `AI_MODEL`: `llama-3.3-70b-versatile`
+کلید API فقط باید در Secretهای Cloudflare بماند؛ آن را در HTML، GitHub یا چت قرار نده.
 
-کلید API را در HTML، GitHub یا چت قرار نده.
+### استقرار
 
-### ۲) مسیرهای API
+پروژه‌ی Pages باید به مخزن GitHub زیر و شاخه‌ی `main` متصل باشد:
 
-- `GET /api/health` بررسی وضعیت پیکربندی
-- `POST /api/chat` گفت‌وگوی هوشمند؛ بدنه JSON شامل `message` و در صورت نیاز `history`
-- `POST /api/story` ساخت داستان؛ بدنه JSON شامل `prompt`
+`sobhankefayati93-commits/Filipfriend`
 
-نمونه بدنه:
-```json
-{ "message": "برای موش مریض یک پیام مهربانانه بنویس." }
-```
+تنظیمات Build:
+- Build command: خالی
+- Build output directory: `.`
+- ریشه‌ی پروژه: ریشه‌ی مخزن
 
-### نکته مهم
+با هر commit روی `main`، Cloudflare Pages باید سایت و پوشه‌ی `functions` را با هم منتشر کند. بعد از ثبت Secretها، یک بار پروژه را دوباره Deploy کن.
 
-این مرحله فقط backend امن متن و داستان را آماده می‌کند. هنوز رابط بازی به Worker وصل نشده است؛ برای اتصال نهایی، نشانی Worker لازم است. صدا و تولید تصویر به سرویس‌ها و مسیرهای جداگانه نیاز دارند.
+### API
+
+- `POST /api/chat` — گفت‌وگو با جوجی
+- ورودی: آرایه‌ی `messages` با نقش‌های `user` و `assistant`
+- خروجی: `{ "reply": "..." }`
+
+این نسخه فعلاً گفت‌وگوی متنی را فعال می‌کند؛ تولید تصویر و صدا در آن پیاده‌سازی نشده‌اند.
