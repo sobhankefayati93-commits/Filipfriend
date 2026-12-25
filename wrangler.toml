@@ -1,0 +1,7 @@
+name = "flipfriend-ai"
+main = "worker.js"
+compatibility_date = "2026-12-25"
+
+[vars]
+AI_BASE_URL = "https://api.groq.com/openai/v1"
+AI_MODEL = "llama-3.3-70b-versatile"
